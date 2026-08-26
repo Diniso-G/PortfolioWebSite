@@ -30,7 +30,7 @@ class ParticleSystem {
 
     void Update(float dt, Vector2 pointerPos, bool pointerActive, float time, float boundsWidth, float boundsHeight);
 
-    void SetParas(const SimParams& params) { params_ = params; }
+    void SetParams(const SimParams& params) { params_ = params; }
     const SimParams& GetParams() const { return params_; }
 
     const std::vector<Particle>& GetParticles() const { return particles_; }
