@@ -1,4 +1,4 @@
-
+#include "noise.hpp"
 #include <cmath>
 
 namespace noise {

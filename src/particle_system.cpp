@@ -1,4 +1,5 @@
-
+#include "particle_system.hpp"
+#include "raymath.h"
 #include <cstdlib>
 #include <cmath>
 
