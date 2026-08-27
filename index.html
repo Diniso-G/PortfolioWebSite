@@ -5,6 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title> Diniso Gwabeni - Creative Technologist</title>
         <meta name="description" content="Portfolio of Diniso Gwabeni - creative technologist building real-time simulations and interactive systems.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="css/style.css">
     </head>
 
@@ -24,6 +27,31 @@
             <div class="hero-copy" id="top">
                 <h1>Diniso Gwabeni</h1>
                 <p>Welcome, I am a Software Developer building real world software. This is my work.</p>
+            </div>
+
+            <div class="hero-hint">Move your pointer through the rain -<br>it repels like an invisible umbrella.</div>
+            <div class="scroll-cue">scroll down</div>
+
+            <div class="hud">
+                <div class="hud-header">
+                    <span>rain control</span>
+                    <span>c++ / wasm</span>
+                </div>
+                <div class="hud-body">
+                    <div class="hud-row">
+                        <label>drops <span class="val" id="hud-count-val">2200</span></label>
+                        <input type="range" id="hud-count" min="200" max="6000" step="100" value="2200">
+                    </div>
+                    <div class="hud-row">
+                        <label>gustiness <span class="val" id="hud-turbulence-val">1.00</span></label>
+                        <input type="range" id="hud-turbulence" min="0" max="3" step="0.05" value="1.0">
+                    </div>
+                    <div class="hud-row">
+                        <label>fall speed <span class="val" id="hud-speed-val">1.00</span></label>
+                        <input type="range" id="hud-speed" min="0" max="2.5" step="0.05" value="1.0">
+                    </div>
+                    <button id="hud-mode-btn">umbrella: tap to lower</button>
+                </div>
             </div>
         </header>
 
@@ -107,6 +135,7 @@
             <span>&copy; 2026 Diniso Gwabeni</span>
             <span class="built-with">built with c++, html ....</span>
         </footer>
-        
+
+        <script src="js/site.js"></script>
     </body>
 </html>
