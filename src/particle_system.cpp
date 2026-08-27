@@ -40,7 +40,7 @@ void ParticleSystem::Update(float dt, Vector2 pointerPos, bool pointerActive, fl
         const float fallSpeed = kBaseFallSpeed * p.speedFactor * params_.speedScale;
         Vector2 targetVelocity = {std::sin(windAngle) * fallSpeed, std::cos(windAngle) * fallSpeed};
 
-        float blend = 1.0f - std:: exp(-kVelocityResponsiveness * dt);
+        float blend = 1.0f - std::exp(-kVelocityResponsiveness * dt);
         p.velocity = Vector2Lerp(p.velocity, targetVelocity, blend);
 
         if (pointerActive && params_.umbrellaActive) {

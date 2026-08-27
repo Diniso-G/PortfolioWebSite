@@ -183,7 +183,7 @@ a {
 
 .hud {
     position: absolute;
-    left: var(--gutter);
+    right: var(--gutter);
     bottom: 40px;
     z-index: 3;
     width: 240px;
@@ -193,6 +193,63 @@ a {
     backdrop-filter: blur(8px);
     font-family: var(--font-mono);
     font-size: 11px;
+}
+
+.hud-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hud-body {
+    padding: 12px 14px 14px;
+}
+
+.hud-row {
+    margin-top: 12px;
+}
+
+.hud-row:first-child {margin-top: 0;}
+
+.hud-row label {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink-dim);
+    margin-bottom: 6px;
+}
+
+.hud-row .val {color: var(--ink);}
+
+.hud input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 4px;
+}
+
+.hud button {
+    margin-top: 14px;
+    width: 100%;
+    padding: 8px 0;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hud button:hover {
+    background: var(--accent);
+    color: white;
 }
 
 section {
@@ -359,3 +416,8 @@ footer .built-with {
     font-size: 11px;
 }
 
+@media (max-width: 640px) {
+    .site-nav .links {display: none;}
+    .hero-hint {display: none;}
+    .hud {width: 200px;}
+}

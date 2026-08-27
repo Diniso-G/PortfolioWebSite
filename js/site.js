@@ -1,5 +1,7 @@
 var Module = {
-    canvas: document.getElementById('canvas'), print: function (text) {console.log(text); }, printErr: function (text) { console.error(text);},
+    canvas: document.getElementById('canvas'), 
+    print: function (text) {console.log(text); }, 
+    printErr: function (text) { console.error(text); },
 };
 
 ( function () {
@@ -45,7 +47,7 @@ var Module = {
             Module.ccall('app_set_speed', null, ['number'], [parseFloat(speedEl.value)]);
         });
 
-        modeBtn.addEventListener('input', function () {
+        modeBtn.addEventListener('click', function () {
             umbrellaUp = !umbrellaUp;
             Module.ccall('app_set_mode', null, ['number'], [umbrellaUp ? 1 : 0]);
             modeBtn.textContent = umbrellaUp ? 'umbrella: tap to lower' : 'umbrella: tap to raise';
@@ -57,7 +59,7 @@ var Module = {
             var target = document.querySelector(link.getAttribute('href'));
             if (target) {
                 e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth', 'block': 'start'});
+                target.scrollIntoView({ behavior: 'smooth', block: 'start'});
             }
         });
     });

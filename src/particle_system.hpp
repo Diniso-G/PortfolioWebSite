@@ -36,6 +36,6 @@ class ParticleSystem {
     const std::vector<Particle>& GetParticles() const { return particles_; }
 
     private:
-    std::vector<Particle>& particles_;
+    std::vector<Particle> particles_;
     SimParams params_;
 };
