@@ -15,7 +15,7 @@ function setup(canvas) {
 
     const s = new THREE.Scene();
     const cam = new THREE.PerspectiveCamera(45, canvas.clientWidth/canvas.clientHeight, 0.1, 2000);
-    cam.position.z = 6;
+    cam.position.z = 4;
     cam.lookAt(0,0,0);
 
     function resize() {
@@ -30,7 +30,10 @@ function setup(canvas) {
     return {r, s, cam};
 }
 
-const astroid = setup(document.querySelector('#Canvas'));
+//const ast = setup(document.querySelector("#canvas"));
+
+function createParticleSelection(canvas) {
+    const astroid = setup(canvas);
 const astroidPts = new THREE.Group();
 astroid.s.add(astroidPts);
 const loader = new FontLoader();
@@ -43,12 +46,13 @@ loader.load('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/fonts/helvetike
     const temp = new THREE.Vector3();
     for (let i = 0; i < 6500; i++) {
         temp.set((Math.random() - 0.5) * w * 1.3, (Math.random() - 0.5) * 1.8, (Math.random() - 0.5) * 1.2);
-        const target = new THREE.Vector3(temp.x, temp.y, temp.z);
+        pos.push(temp.x - w / 2, temp.y - 0.4, temp.z);
+       /* const target = new THREE.Vector3(temp.x, temp.y, temp.z);
         if (Math.random() < 0.72) {
             target.x += (Math.random() - 0.5) * 0.15;
             target.y += (Math.random() - 0.5) * 0.15;
         }
-        pos.push(target.x - w / 2, target.y - 0.4, target.z)
+        pos.push(target.x - w / 2, target.y - 0.4, target.z)*/
     }
 
     const pgeo = new THREE.BufferGeometry();
@@ -57,12 +61,17 @@ loader.load('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/fonts/helvetike
     astroidPts.add(new THREE.Points(pgeo, mat));
 });
 
-function astroidAnim(t) {
+function astroidAnim() {
     astroidPts.rotation.y += 0.0007;
     astroidPts.rotation.x += (mouse.y * 0.06 - astroidPts.rotation.x) * 0.015;
     astroidPts.position.x += (mouse.x * 0.8 - astroidPts.position.x) * 0.015;
     astroid.r.render(astroid.s, astroid.cam);
-    requestAnimationFrame(astroidAnim)
+    requestAnimationFrame(astroidAnim);
 }
 
 requestAnimationFrame(astroidAnim);
+}
+
+document.querySelectorAll(".canvas").forEach(canvas => {
+    createParticleSelection(canvas);
+});
