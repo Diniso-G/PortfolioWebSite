@@ -4,8 +4,8 @@
 
 namespace renderer {
     namespace {
-        constexpr Color kBackgroundTop = { 8, 10, 20, 255};
-        constexpr Color kBackgroundBottom = { 18, 22, 38, 255};
+        constexpr Color kBackgroundTop = { 0, 0, 0, 255};
+        constexpr Color kBackgroundBottom = { 0, 0, 0, 255};
     }
 
     void DrawBackground(int screenWidth, int screenHeight) {
@@ -27,11 +27,11 @@ namespace renderer {
             Vector2 tail = Vector2Subtract(p.position, Vector2Scale(dir, streakLength));
 
             unsigned char alpha = static_cast<unsigned char> (120.0f + p.colorSeed * 90.0f);
-            Color streakColor = {198, 214, 255, alpha};
+            Color streakColor = {225, 225, 225, alpha};
 
             DrawLineEx(tail, p.position, 1.4f, streakColor);
 
-            Color headColor = {255, 235, 255, static_cast<unsigned char>(alpha * 0.9f)};
+            Color headColor = {225, 225, 225, static_cast<unsigned char>(alpha * 0.9f)};
             DrawCircleV(p.position, 1.1f, headColor);
         }
     }
