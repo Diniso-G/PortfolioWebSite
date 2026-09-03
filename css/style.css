@@ -3,16 +3,16 @@
 :root {
     --bg: #060606;
     --bg-elevated: #090909;
-    --ink: #4700ec;
-    --ink-dim: #0658f1;
-    --ink-faint: #3c4d9c;
-    --accent: #051aa0;
-    --accent-hot: #654bcf;
+    --ink: #fcfcfd;
+    --ink-dim: #a2a3a4;
+    --ink-faint: #d4dbf6;
+    --accent: #ffffff;
+    --accent-hot: #fcfbff;
     --line: #202020;
     --line-bright: #383838;
 
-    --font-display: "Space Grotesk", "Segow UI", sans-serif;
-    --font-body: "Inter", "Segow UI", sans-serif;
+    --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+    --font-body: "Inter", "Segoe UI", sans-serif;
     --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 
     --content-width: 1120px;
@@ -58,12 +58,6 @@ a {
 :focus-visible {
     outline: 2px solid var(--accent-hot);
     outline-offset: 3px;
-}
-
-.container {
-    max-width: var(--content-width);
-    margin: 0 auto;
-    padding: 0 var(--gutter);
 }
 
 .eyebrow {
@@ -251,9 +245,16 @@ a {
     color: white;
 }
 
-section {
-    padding: 96px 0;
+section, .page {
+    position: relative;
+    min-height: auto;
+    padding: 140px 0 80px;
     border-top: 1px solid var(--line);
+    overflow: hidden;
+}
+
+.page {
+    padding-top: 150px;
 }
 
 .section-head {
@@ -267,10 +268,10 @@ section {
 
 .container {
     position: relative;
-    z-index: 1;
-    width: min(1100px,90%);
-    margin: auto;
-    pointer-events: none;
+    z-index: 3;
+    width: min(var(--content-width), 90%);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
 }
 
 .canvas {
@@ -301,6 +302,8 @@ section {
     position: relative;
     z-index: 1;
 }
+
+
 
 .about-grid {
     display: grid;
@@ -436,6 +439,8 @@ section {
 }
 
 footer {
+    position: relative;
+    z-index: 5;
     border-top: 1px solid var(--line);
     padding: 28px var(--gutter);
     display: flex;
@@ -454,6 +459,11 @@ footer .built-with {
 
 @media (max-width: 640px) {
     .site-nav .links {display: none;}
+    .hero-hint {display: none;}
+    .hud {width: 200px;}
+}
+@media (max-width: 900px) {
+    .about-grid, .work-grid {grid-template-columns: 1fr;}
     .hero-hint {display: none;}
     .hud {width: 200px;}
 }
