@@ -4,14 +4,17 @@ var Module = {
     printErr: function (text) { console.error(text); },
 };
 
-( function () {
+(function () {
     var hero = document.getElementById('hero');
     var canvas = document.getElementById('canvas');
 
-    function resizeCanvasToHero() {
+    function resizeCanvasToViewport() {
+
+        if (!canvas) return;
+
         var dpr = window.devicePixelRatio || 1;
-        var cssWidth = hero.clientWidth;
-        var cssHeight = hero.clientHeight;
+        var cssWidth = window.clientWidth;
+        var cssHeight = window.clientHeight;
 
         canvas.width = Math.round(cssWidth * dpr);
         canvas.height = Math.round(cssHeight * dpr);
@@ -21,10 +24,13 @@ var Module = {
         }
     }
 
-    window.addEventListener('resize', resizeCanvasToHero);
+    window.addEventListener('resize', resizeCanvasToViewport);
 
     Module.onRuntimeInitialized = function () {
-        resizeCanvasToHero();
+        resizeCanvasToViewport();
+
+        Module.ccall('app_set_particle_count', null, ['number'], [200]);
+        Module.ccall('app_set_speed', null, ['number'], [0.20]);
 
         var countEl = document.getElementById('hud-count');
         var turbulenceEl = document.getElementById('hud-turbulence');
@@ -53,6 +59,19 @@ var Module = {
             modeBtn.textContent = umbrellaUp ? 'umbrella: tap to lower' : 'umbrella: tap to raise';
         });
     };
+
+    var hudToggle = document.getElementById('hud-toggle');
+    var rainHud = document.getElementById('rain-hud');
+
+    hudToggle.addEventListener('click', function () {
+        if (rainHud.hidden) {
+            rainHud.hidden = false;
+            hudToggle.textContent = "X CLOSE SETTINGS";
+        } else {
+            rainHud.hidden = true;
+            hudToggle.textContent = "O RAIN SETTINGS";
+        }
+    });
 
     document.querySelectorAll('a[href^="#"]').forEach(function (link) {
         link.addEventListener('click', function (e) {

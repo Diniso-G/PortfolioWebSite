@@ -23,6 +23,7 @@
 
         <header class="hero" id="hero">
             <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+            <canvas id="space-canvas"></canvas>
 
             <div class="hero-copy" id="top">
                 <h1>Diniso Gwabeni</h1>
@@ -32,30 +33,44 @@
             <div class="hero-hint">Move your pointer through the rain -<br>it repels like an invisible umbrella.</div>
             <div class="scroll-cue">scroll down</div>
 
-            <div class="hud">
+            <button type="button" id="hud-toggle" class="hud-toggle">
+                O RAIN SETTINGS
+            </button>
+
+            <div class="hud" id="rain-hud" hidden>
                 <div class="hud-header">
                     <span>rain control</span>
                     <span>c++ / wasm</span>
                 </div>
                 <div class="hud-body">
                     <div class="hud-row">
-                        <label>drops <span class="val" id="hud-count-val">2200</span></label>
-                        <input type="range" id="hud-count" min="200" max="6000" step="100" value="2200">
+                        <label>drops <span class="val" id="hud-count-val">200</span></label>
+                        <input type="range" id="hud-count" min="200" max="6000" step="100" value="200">
                     </div>
                     <div class="hud-row">
                         <label>gustiness <span class="val" id="hud-turbulence-val">1.00</span></label>
                         <input type="range" id="hud-turbulence" min="0" max="3" step="0.05" value="1.0">
                     </div>
                     <div class="hud-row">
-                        <label>fall speed <span class="val" id="hud-speed-val">1.00</span></label>
-                        <input type="range" id="hud-speed" min="0" max="2.5" step="0.05" value="1.0">
+                        <label>fall speed <span class="val" id="hud-speed-val">0.20</span></label>
+                        <input type="range" id="hud-speed" min="0" max="2.5" step="0.05" value="0.20">
                     </div>
                     <button id="hud-mode-btn">umbrella: tap to lower</button>
                 </div>
             </div>
+
+            <div class="bg-toggle" role="group" aria-label="Background animation mode">
+                <button type="button" class="bg-toggle-btn is active" data-mode="rain" aria-pressed="true">
+                    <span class="label">RAIN</span>
+                </button>
+                <button type="button" class="bg-toggle-btn" data-mode="space" aria-pressed="false">
+                    <span class="label">SPACE</span>
+                </button>
+            </div>
         </header>
 
         <script src="js/site.js"></script>
+        <script src="js/script.js"></script>
         <script src="wasm/app.js"></script>
 
     </body>
