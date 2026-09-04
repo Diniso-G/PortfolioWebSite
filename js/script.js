@@ -64,6 +64,7 @@ function createParticleSystem(canvas) {
     astroid.s.add(part);
 
     let time = 0;
+    let running = false;
 
     function astroidAnim() {
         time += 0.01;
@@ -93,15 +94,59 @@ function createParticleSystem(canvas) {
         astroid.cam.position.x += (mouse.x * 0.35 - astroid.cam.position.x) * 0.02;
         astroid.cam.lookAt(0, 0, 0);
         astroid.r.render(astroid.s, astroid.cam);
+       //requestAnimationFrame(astroidAnim);
+       if (running) {
         requestAnimationFrame(astroidAnim);
+       }
     }
-    
-    astroidAnim();
+
+    return {
+        start: function () {
+            if (!running) {
+                running = true;
+                requestAnimationFrame(astroidAnim);
+            }
+        },
+        stop: function () {
+            running = false;
+        }
+    };
 }
 
+var spaceCanvas = document.getElementById('space-canvas');
+var spaceBackground = null;
+
+if (spaceCanvas) {
+    spaceBackground = createParticleSystem(spaceCanvas);
+}
 
 document.querySelectorAll(".canvas").forEach(canvas => {
     createParticleSystem(canvas);
 });
 
+const rainCanvas = document.getElementById('canvas');
+const backgroundButtons = document.querySelectorAll('.bg-toggle-btn');
+function setBackgroundMode (mode) {
+    if (mode === "rain") {
+        rainCanvas.style.opacity = '1';
 
+        if (spaceBackground) spaceBackground.stop();
+
+        if (spaceCanvas) spaceCanvas.style.opacity = '0';
+    } else if (mode === "space") {
+        rainCanvas.style.opacity = '0';
+
+        if (spaceCanvas) spaceCanvas.style.opacity = '1';
+
+        if (spaceBackground) spaceBackground.start();
+    }
+}
+
+backgroundButtons.forEach (button => {
+    button.addEventListener('click', function (){
+        const mode = button.dataset.mode;
+        setBackgroundMode(mode);
+    });
+});
+
+setBackgroundMode('rain');

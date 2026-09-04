@@ -116,6 +116,26 @@ a {
     display: block;
 }
 
+#canvas, #space-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: opacity 0.4s ease;
+}
+
+#canvas {
+    opacity: 1;
+    z-index: 0;
+}
+
+#space-canvas {
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
 .hero-copy {
     position: absolute;
     left: var(--gutter);
@@ -169,6 +189,67 @@ a {
     backdrop-filter: blur(8px);
 }
 
+.bg-toggle {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 90px;
+    z-index: 20;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: rgba(5, 5, 5, 0.75);
+    border: 1px solid var(--line-bright);
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+}
+
+.bg-toggle-btn {
+
+    padding: 7px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+
+    cursor: pointer;
+}
+
+.bg-toggle-btn:hover {
+    color: var(--ink);
+}
+
+.bg-toggle-btn.is-active {
+    background: var(--ink);
+    color: var(--bg);
+}
+
+.hud-toggle {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 40px;
+    z-index: 10;
+
+    padding: 10px 14px;
+    background: rgba(5, 5, 5, 0.75);
+    border: 1px solid var(--line-bright);
+    border-radius: 6px;
+
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+}
+
+.hud-toggle:hover{
+    background: rgba(225, 225, 225, 0.1);
+}
 .scroll-cue {
     position: absolute;
     bottom: 28px;

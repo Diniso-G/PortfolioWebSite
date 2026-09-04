@@ -60,7 +60,7 @@
             </div>
 
             <div class="bg-toggle" role="group" aria-label="Background animation mode">
-                <button type="button" class="bg-toggle-btn is active" data-mode="rain" aria-pressed="true">
+                <button type="button" class="bg-toggle-btn is-active" data-mode="rain" aria-pressed="true">
                     <span class="label">RAIN</span>
                 </button>
                 <button type="button" class="bg-toggle-btn" data-mode="space" aria-pressed="false">
@@ -70,8 +70,9 @@
         </header>
 
         <script src="js/site.js"></script>
-        <script src="js/script.js"></script>
         <script src="wasm/app.js"></script>
+        <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+        <script type="module" src="js/script.js"></script>
 
     </body>
 </html>

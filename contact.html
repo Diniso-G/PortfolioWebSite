@@ -12,6 +12,9 @@
     </head>
 
       <body>
+        <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+        <canvas id="space-canvas"></canvas>
+
         <nav class="site-nav">
             <a class="brand" href="index.html">Diniso Gwabeni</a>
             <div class="links">
@@ -48,6 +51,8 @@
             <span class="built-with">built with c++, html ....</span>
         </footer>
 
+        <script src="js/site.js"></script>
+        <script src="wasm/app.js"></script>
         <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
         <script type="module" src="js/script.js"></script>
     </body>
