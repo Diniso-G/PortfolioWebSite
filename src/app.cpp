@@ -9,7 +9,7 @@
 App g_app;
 
 namespace {
-    constexpr int kDefaultParticleCount = 2200;
+    constexpr int kDefaultParticleCount = 200;
 }
 
 void App::Init(int width, int height) {

@@ -14,7 +14,7 @@ struct Particle {
 struct SimParams {
 
     float windStrength = 1.0f;
-    float speedScale = 1.0f;
+    float speedScale = 0.20f;
 
     bool umbrellaActive = true;
 

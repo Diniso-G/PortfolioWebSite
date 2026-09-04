@@ -127,6 +127,14 @@ document.querySelectorAll(".canvas").forEach(canvas => {
 const rainCanvas = document.getElementById('canvas');
 const backgroundButtons = document.querySelectorAll('.bg-toggle-btn');
 function setBackgroundMode (mode) {
+
+    backgroundButtons.forEach (button => {
+        const active = button.dataset.mode === mode;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+
     if (mode === "rain") {
         rainCanvas.style.opacity = '1';
 
@@ -145,8 +153,10 @@ function setBackgroundMode (mode) {
 backgroundButtons.forEach (button => {
     button.addEventListener('click', function (){
         const mode = button.dataset.mode;
+        localStorage.setItem('backgroundMode', mode);
         setBackgroundMode(mode);
     });
 });
 
-setBackgroundMode('rain');
+const savedBack = localStorage.getItem('backgroundMode') || 'rain';
+setBackgroundMode(savedBack);
