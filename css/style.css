@@ -272,7 +272,7 @@ a {
 .hud {
     position: absolute;
     right: var(--gutter);
-    bottom: 40px;
+    top: 280px;
     z-index: 3;
     width: 240px;
     background: rgba(5, 5, 5, 0.6);
