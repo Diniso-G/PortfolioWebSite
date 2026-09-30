@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {Water} from 'three/addons/objects/Water.js';
 //import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 //import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
 
@@ -34,6 +35,69 @@ function setup(canvas) {
 }
 
 //const ast = setup(document.querySelector("#canvas"));
+
+function createTidepool(canvas) {
+    const tide = setup(canvas);
+    tide.cam.position.set(0, 3.2, 7);
+    tide.cam.lookAt(0, 0, 0);
+
+    tide.s.add(new THREE.AmbientLight(0x8fa8c9, 0.5));
+    const sunDirection = new THREE.Vector3(-1, 0.6, 0.8).normalize();
+    const sunLight = new THREE.DirectionalLight(0xffe9c7, 1.1);
+    sunLight.position.copy(sunDirection).multiplyScalar(10);
+    tide.s.add(sunLight);
+
+    const waterGeometry = new THREE.PlaneGeometry(80, 80);
+    const waterNormals = new THREE.TextureLoader().load(`https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/examples/textures/waternormals.jpg`, (texture) => {
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    });
+
+    const water = new Water(waterGeometry, {
+        textureWidth: 512, textureHeight: 512, waterNormals, sunDirection, sunColor: 0xffe9c7, waterColor: 0x0b3550, distortionScale: 3.8, fog: false,
+    });
+    water.rotation.x = -Math.PI / 2;
+    tide.s.add(water);
+
+    const rockMaterial = new THREE.MeshStandardMaterial({color: 0x4a4038, roughness: 0.95});
+    const rockLayout = [
+        {x: -1.6, z: -0.8, scale: 0.55, y: -0.05},
+        {x: 1.3, z: -1.4, scale: 0.4, y: -0.1},
+        {x: 0.4, z: 1.1, scale: 0.32, y: -0.12},
+        {x: -0.9, z: 1.6, scale: 0.5, y: -0.08},
+    ];
+    rockLayout.forEach((r) => {
+        const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(r.scale, 0), rockMaterial);
+        rock.position.set(r.x, r.y, r.z);
+        rock.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+        tide.s.add(rock);
+    });
+
+    let running = false;
+    const waveSpeed = 1 / 60;
+
+    function tidepoolAnim() {
+        water.material.uniforms['time'].value += waveSpeed;
+
+        tide.cam.position.x += (mouse.x * 1.0 - tide.cam.position.x) * 0.015;
+        tide.cam.position.y += (3.2 + mouse.y * 0.4 - tide.cam.position.y) * 0.015;
+        tide.cam.lookAt(0, 0, 0);
+
+        tide.r.render(tide.s, tide.cam);
+        if ( running) requestAnimationFrame(tidepoolAnim);
+    }
+
+    return {
+        start: function () {
+            if (!running) {
+                running = true;
+                requestAnimationFrame(tidepoolAnim);
+            }
+        },
+        stop: function () {
+            running = false;
+        },
+    };
+}
 
 function createParticleSystem(canvas) {
     const astroid = setup(canvas);
@@ -116,8 +180,15 @@ function createParticleSystem(canvas) {
 var spaceCanvas = document.getElementById('space-canvas');
 var spaceBackground = null;
 
+var tidepoolCanvas = document.getElementById('tidepool-canvas');
+var tidepoolBackground = null;
+
 if (spaceCanvas) {
     spaceBackground = createParticleSystem(spaceCanvas);
+}
+
+if (tidepoolCanvas) {
+    tidepoolBackground = createTidepool(tidepoolCanvas);
 }
 
 document.querySelectorAll(".canvas").forEach(canvas => {
@@ -147,6 +218,12 @@ function setBackgroundMode (mode) {
         if (spaceCanvas) spaceCanvas.style.opacity = '1';
 
         if (spaceBackground) spaceBackground.start();
+    } else if (mode === "tidepool") {
+        rainCanvas.style.opacity = '0';
+
+        if (tidepoolCanvas) tidepoolCanvas.style.opacity = '1';
+
+        if (tidepoolBackground) tidepoolBackground.start();
     }
 }
 
