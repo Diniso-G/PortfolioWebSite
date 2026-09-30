@@ -38,8 +38,21 @@ function setup(canvas) {
 
 function createTidepool(canvas) {
     const tide = setup(canvas);
+
     tide.cam.position.set(0, 3.2, 7);
     tide.cam.lookAt(0, 0, 0);
+
+    /*function resizeTidepool() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        if (!width || !height) return;
+        tide.r.setSize(width, height, false);
+        tide.cam.aspect = width / height;
+        tide.cam.updateProjectionMatrix();
+    }
+    resizeTidepool();
+    window.addEventListener('resize', resizeTidepool);*/
 
     tide.s.add(new THREE.AmbientLight(0x8fa8c9, 0.5));
     const sunDirection = new THREE.Vector3(-1, 0.6, 0.8).normalize();
@@ -48,16 +61,24 @@ function createTidepool(canvas) {
     tide.s.add(sunLight);
 
     const waterGeometry = new THREE.PlaneGeometry(80, 80);
-    const waterNormals = new THREE.TextureLoader().load(`https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/examples/textures/waternormals.jpg`, (texture) => {
-        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    const waterNormals = new THREE.TextureLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/examples/textures/waternormals.jpg', 
+        (texture) => {
+            texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     });
 
     const water = new Water(waterGeometry, {
-        textureWidth: 512, textureHeight: 512, waterNormals, sunDirection, sunColor: 0xffe9c7, waterColor: 0x0b3550, distortionScale: 3.8, fog: false,
+        textureWidth: 512, 
+        textureHeight: 512, 
+        waterNormals, sunDirection, 
+        sunColor: 0x222222, 
+        waterColor: 0x000000, 
+        distortionScale: 3.8, fog: false,
     });
+    water.material.transparent = true;
+    water.material.opacity = 0.65;
     water.rotation.x = -Math.PI / 2;
     tide.s.add(water);
-
+/*//remove the rocks
     const rockMaterial = new THREE.MeshStandardMaterial({color: 0x4a4038, roughness: 0.95});
     const rockLayout = [
         {x: -1.6, z: -0.8, scale: 0.55, y: -0.05},
@@ -70,7 +91,7 @@ function createTidepool(canvas) {
         rock.position.set(r.x, r.y, r.z);
         rock.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
         tide.s.add(rock);
-    });
+    });*/
 
     let running = false;
     const waveSpeed = 1 / 60;
@@ -178,11 +199,11 @@ function createParticleSystem(canvas) {
 }
 
 var spaceCanvas = document.getElementById('space-canvas');
-var spaceBackground = null;
+var spaceBackground = spaceCanvas ? createParticleSystem(spaceCanvas) : null;
 
 var tidepoolCanvas = document.getElementById('tidepool-canvas');
-var tidepoolBackground = null;
-
+var tidepoolBackground = tidepoolCanvas ? createTidepool(tidepoolCanvas) : null;
+/*
 if (spaceCanvas) {
     spaceBackground = createParticleSystem(spaceCanvas);
 }
@@ -193,41 +214,61 @@ if (tidepoolCanvas) {
 
 document.querySelectorAll(".canvas").forEach(canvas => {
     createParticleSystem(canvas);
-});
+});*/
 
 const rainCanvas = document.getElementById('canvas');
-const backgroundButtons = document.querySelectorAll('.bg-toggle-btn');
-function setBackgroundMode (mode) {
+const backgrounds = {
+    rain: {canvas: rainCanvas, controller: null},
+    space: {canvas: spaceCanvas, controller: spaceBackground},
+    tidepool: {canvas: tidepoolCanvas, controller: tidepoolBackground},
+};
 
-    backgroundButtons.forEach (button => {
+const backgroundButtons = document.querySelectorAll('.bg-toggle-btn');
+function setBackgroundMode(mode) {
+
+    backgroundButtons.forEach((button) => {
         const active = button.dataset.mode === mode;
         button.classList.toggle('is-active', active);
         button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
+    Object.entries(backgrounds).forEach(([name, bg]) => {
+        const isActive = name === mode;
+        if (bg.canvas) bg.canvas.style.opacity = isActive ? '1' : '0';
+        if (bg.controller) isActive ? bg.controller.start() : bg.controller.stop();
+    });
 
+/*
     if (mode === "rain") {
         rainCanvas.style.opacity = '1';
 
         if (spaceBackground) spaceBackground.stop();
+        else if (tidepoolBackground) tidepoolBackground.stop();
 
         if (spaceCanvas) spaceCanvas.style.opacity = '0';
+        else if (tidepoolCanvas) tidepoolCanvas.style.opacity = '2';
+        
     } else if (mode === "space") {
         rainCanvas.style.opacity = '0';
 
         if (spaceCanvas) spaceCanvas.style.opacity = '1';
+        else if (tidepoolCanvas) tidepoolCanvas.style.opacity = '2';
 
         if (spaceBackground) spaceBackground.start();
+        else if (tidepoolBackground) tidepoolBackground.start();
     } else if (mode === "tidepool") {
         rainCanvas.style.opacity = '0';
 
-        if (tidepoolCanvas) tidepoolCanvas.style.opacity = '1';
+        if (tidepoolCanvas) tidepoolCanvas.style.opacity = '2';
+        else if (spaceCanvas) spaceCanvas.style.opacity = '1';
 
         if (tidepoolBackground) tidepoolBackground.start();
+        else if (spaceBackground) spaceBackground.start();
     }
+        */
 }
 
-backgroundButtons.forEach (button => {
+backgroundButtons.forEach(button => {
     button.addEventListener('click', function (){
         const mode = button.dataset.mode;
         localStorage.setItem('backgroundMode', mode);
