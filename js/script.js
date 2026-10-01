@@ -198,11 +198,154 @@ function createParticleSystem(canvas) {
     };
 }
 
+function createWormhole(canvas) {
+    const worm = setup(canvas);
+    worm.cam.position.set(0, 0, 7);
+
+    const cnt = 4500;
+
+    const Pts = new Float32Array(cnt * 3);
+    const Vel = new Float32Array(cnt);
+
+    for (let i = 0; i < cnt; i++) {
+        const i3 = i * 3;
+        Pts[i3] = (Math.random() - 0.5) * 14;
+        Pts[i3 + 1] = (Math.random() - 0.5) * 9;
+        Pts[i3 + 2] = (Math.random() - 0.5) * 20 - 4;
+
+        Vel[i] = 0.01 + Math.random() * 0.025;
+    }
+
+    const pgeo = new THREE.BufferGeometry();
+    pgeo.setAttribute('position', new THREE.Float32BufferAttribute(Pts, 3));
+    const mat = new THREE.PointsMaterial({color:0xffffff, size: 0.035, transparent:true, opacity:0.85, depthWrite:false, blending: THREE.AdditiveBlending});
+
+    const part = new THREE.Points(pgeo, mat);
+
+    worm.s.add(part);
+
+    const rings = [];
+    const ringcnt = 18;
+
+    for (let i = 0; i < ringcnt; i++) {
+        const ge = new THREE.TorusGeometry(1.5 + i * 0.14, 0.025, 8, 96);
+
+        const matr = new THREE.MeshBasicMaterial({color: 0x8fcfff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false});
+        const ring = new THREE.Mesh(ge, matr);
+
+        ring.position.z = -i * 1.5;
+        //ring.rotation.x = Math.PI / 2;
+
+        worm.s.add(ring);
+        rings.push(ring);
+    }
+
+    let transitioning = false;
+    let running = false;
+
+    function wormholeAnim() {
+/*
+        const posi = pgeo.attributes.position.array;
+
+        for (let i = 0; i < cnt; i++){
+            const i3 = i * 3;
+            posi[i3] += Vel[i];
+
+            if (posi[i3 + 2] > 8) {
+                posi[i3 + 2] = -14;
+
+                posi[i3] = (Math.random() - 0.5) * 14;
+                posi[i3 + 1] = (Math.random() - 0.5) * 9;
+            }
+        }
+
+        pgeo.attributes.position.needsUpdate = true;
+*/
+        if (!transitioning) {
+            worm.cam.position.x += (mouse.x * 0.25 - worm.cam.position.x) * 0.015;
+            worm.cam.position.y += (mouse.y * 0.2 - worm.cam.position.y) * 0.015;
+        }
+
+        worm.cam.lookAt(0, 0, -5);
+        worm.r.render(worm.s, worm.cam);
+       if (running) {
+        requestAnimationFrame(wormholeAnim);
+       }
+    }
+
+    function transition(callback) {
+        if (transitioning) return;
+        transitioning = true;
+        let progress = 0;
+
+        function animateTransition() {
+            progress += 0.018;
+
+            worm.cam.position.z -= 0.10 + progress * 1.2;
+            const pos = pgeo.attributes.position.array;
+
+            for (let i = 0; i < cnt; i++) {
+                const i3 = i * 3;
+                pos[i3 + 2] += Vel[i] + progress * 0.18;
+
+            if (pos[i3 + 2] > 5) {
+                pos[i3 + 2] = -15;
+            }
+        }
+
+        pgeo.attributes.position.needsUpdate = true;
+
+        rings.forEach((ring, index) => {
+            ring.material.opacity = Math.min(0.65, progress * 1.5);
+            ring.scale.x = 1 + progress * (index + 1) * 0.08;
+            ring.scale.y = 1 + progress * (index + 1) * 0.08;
+            ring.rotation.z += 0.015 + progress * 0.04;
+        });
+
+        worm.r.render(worm.s, worm.cam);
+        if (progress < 1) {
+            requestAnimationFrame(animateTransition);
+        } else {
+            if (callback) {
+                callback();
+            }
+
+            setTimeout(() => {
+                worm.cam.position.set(0, 0, 7);
+                rings.forEach((ring, index) => {
+                    ring.material.opacity = 0;
+                    ring.scale.set(1, 1, 1);
+                    ring.position.z = -index * 1.2;
+                });
+                transitioning = false;
+            }, 200);
+        }
+    }
+    animateTransition();
+    }
+
+    return {
+        start: function () {
+            if (!running) {
+                running = true;
+                requestAnimationFrame(wormholeAnim);
+            }
+        },
+        stop: function () {
+            running = false;
+        },
+        transition: transition
+    };
+}
+
 var spaceCanvas = document.getElementById('space-canvas');
 var spaceBackground = spaceCanvas ? createParticleSystem(spaceCanvas) : null;
 
 var tidepoolCanvas = document.getElementById('tidepool-canvas');
 var tidepoolBackground = tidepoolCanvas ? createTidepool(tidepoolCanvas) : null;
+
+var wormholeCanvas = document.getElementById('wormhole-canvas');
+var wormholeBackground = wormholeCanvas ? createWormhole(wormholeCanvas) : null;
 /*
 if (spaceCanvas) {
     spaceBackground = createParticleSystem(spaceCanvas);
@@ -221,10 +364,13 @@ const backgrounds = {
     rain: {canvas: rainCanvas, controller: null},
     space: {canvas: spaceCanvas, controller: spaceBackground},
     tidepool: {canvas: tidepoolCanvas, controller: tidepoolBackground},
+    wormhole: {canvas: wormholeCanvas, controller: wormholeBackground},
 };
 
 const backgroundButtons = document.querySelectorAll('.bg-toggle-btn');
+let currentBackgroundMode = 'rain';
 function setBackgroundMode(mode) {
+    currentBackgroundMode = mode;
 
     backgroundButtons.forEach((button) => {
         const active = button.dataset.mode === mode;
@@ -278,3 +424,25 @@ backgroundButtons.forEach(button => {
 
 const savedBack = localStorage.getItem('backgroundMode') || 'rain';
 setBackgroundMode(savedBack);
+
+document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+
+    if (currentBackgroundMode !== 'wormhole') return;
+
+    if (link.target === '_blank') return;
+
+    if (link.origin !== window.location.origin) return;
+
+    event.preventDefault();
+    const destination = link.href;
+
+    if (wormholeBackground) {
+        wormholeBackground.transition(() => {
+            window.location.href = destination;
+        });
+    } else {
+        window.location.href = destination;
+    }
+});
