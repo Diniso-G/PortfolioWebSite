@@ -201,39 +201,235 @@ function createParticleSystem(canvas) {
 function createWormhole(canvas) {
     const worm = setup(canvas);
     worm.cam.position.set(0, 0, 7);
+    worm.cam.lookAt(0, 0, -80);
 
-    const cnt = 4500;
+    const spaceGroup = new THREE.Group();
+    worm.s.add(spaceGroup);
+
+    const cnt = 7000;
 
     const Pts = new Float32Array(cnt * 3);
-    const Vel = new Float32Array(cnt);
+    const Clrs = new Float32Array(cnt * 3);
+
+    const pgeo = new THREE.BufferGeometry();
 
     for (let i = 0; i < cnt; i++) {
         const i3 = i * 3;
-        Pts[i3] = (Math.random() - 0.5) * 14;
-        Pts[i3 + 1] = (Math.random() - 0.5) * 9;
-        Pts[i3 + 2] = (Math.random() - 0.5) * 20 - 4;
+        const z = -25 - Math.random() * 180;
 
-        Vel[i] = 0.01 + Math.random() * 0.025;
+        const depth = Math.abs(z);
+        Pts[i3] = (Math.random() - 0.5) * depth * 1.35;
+        Pts[i3 + 1] = (Math.random() - 0.5) *  depth * 0.85;
+        Pts[i3 + 2] = z;
+
+        const color = new THREE.Color();
+        const type = Math.random();
+
+        if (type < 0.72) {
+            color.setRGB(0.85 + Math.random() * 0.15, 0.88 + Math.random() * 0.12, 1.0);
+        } else if (type < 0.88) {
+            color.setRGB(0.65, 0.80, 1.0);
+        } else {
+            color.setRGB(1.0, 0.72 + Math.random() * 0.18, 0.45 + Math.random() * 0.25);
+        }
+
+        Clrs[i3] = color.r;
+        Clrs[i3 + 1] = color.g;
+        Clrs[i3 + 2] = color.b;
     }
 
-    const pgeo = new THREE.BufferGeometry();
     pgeo.setAttribute('position', new THREE.Float32BufferAttribute(Pts, 3));
-    const mat = new THREE.PointsMaterial({color:0xffffff, size: 0.035, transparent:true, opacity:0.85, depthWrite:false, blending: THREE.AdditiveBlending});
+    pgeo.setAttribute('color', new THREE.Float32BufferAttribute(Clrs, 3));
+    const mat = new THREE.PointsMaterial({size: 0.018, vertexColors: true, transparent:true, opacity:0.82, depthWrite:false, sizeAttenuation: true, blending: THREE.AdditiveBlending});
 
-    const part = new THREE.Points(pgeo, mat);
+    const stars = new THREE.Points(pgeo, mat);
 
-    worm.s.add(part);
+    spaceGroup.add(stars);
+
+    function createStarCluster(x, y, z, radius, count, flatten = 1) {
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+
+        const geom = new THREE.BufferGeometry();
+
+        for (let i = 0; i < count; i++) {
+            const i3 = i * 3;
+            const distance = Math.pow(Math.random(), 1.8) * radius;
+            const angle = Math.random() * Math.PI * 2;
+
+            positions[i3] = x + Math.cos(angle) * distance;
+            positions[i3 + 1] = y + Math.sin(angle) * distance * flatten;
+            positions[i3 + 2] = z + (Math.random() - 0.5) * radius * 0.18;
+
+            const color = new THREE.Color();
+            const type = Math.random();
+
+            if (type < 0.65) {
+                color.setRGB(0.8 + Math.random() * 0.2, 0.85 + Math.random() * 0.15, 1.0);
+            } else if (type < 0.85) {
+                color.setRGB(0.55, 0.72, 1.0);
+            } else {
+                color.setRGB(1.0, 0.65 + Math.random() * 0.2, 0.4);
+            }
+
+            colors[i3] = color.r;
+            colors[i3 + 1] = color.g;
+            colors[i3 + 2] = color.b;
+        }
+        geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+        const materi = new THREE.PointsMaterial({size: 0.022, vertexColors: true, transparent:true, opacity:0.55, depthWrite:false, sizeAttenuation: true, blending: THREE.AdditiveBlending})
+
+        const cluster = new THREE.Points(geom, materi);
+        spaceGroup.add(cluster);
+        return cluster;
+    }
+
+    createStarCluster(-38, 14, -95, 15, 900, 0.5);
+    createStarCluster(42, -18, -125, 19, 1100, 0.45);
+    createStarCluster(-48, -30, -165, 24, 1300, 0.5);
+    createStarCluster(46, 36, -195, 22, 850, 0.45);
+
+    function createNebulaTexture(colors, blobCnt = 55) {
+        const size = 512;
+        const canvasTexture = document.createElement('canvas');
+        canvasTexture.width = size;
+        canvasTexture.height = size;
+
+        const ctx = canvasTexture.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+
+        function centerBiasedPoint(maxDist) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.pow(Math.random(), 1.7) * maxDist;
+            return [size / 2 + Math.cos(angle) * dist, size / 2 + Math.sin(angle) * dist];
+        }
+
+        for (let i = 0; i < blobCnt; i++) {
+            const [x, y] = centerBiasedPoint(size * 0.4);
+
+            const radius = 15 + Math.random() * 65;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+
+            const alpha = 0.015 + Math.random() * 0.045;
+
+            gradient.addColorStop(0, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`);
+            gradient.addColorStop(0.25, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha * 0.7})`);
+            gradient.addColorStop(0.6, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha * 0.25})`);
+            gradient.addColorStop(1, `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.save();
+        ctx.filter = 'blur(6px)';
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < 25; i++) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const [startX, startY] = centerBiasedPoint(size * 0.32);
+            const length = 50 + Math.random() * 110;
+            const angle = Math.random() * Math.PI * 2;
+            const endX = startX + Math.cos(angle) * length;
+            const endY = startY + Math.sin(angle) * length;
+
+            const gradient = ctx.createLinearGradient(startX, startY, endX, endY);
+            const alpha = 0.02 + Math.random() * 0.035;
+            
+            gradient.addColorStop(0, `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
+            gradient.addColorStop(0.25, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`);
+            gradient.addColorStop(0.5, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha * 1.5})`);
+            gradient.addColorStop(0.75, `rgba(${color[0]}, ${color[1]}, ${color[2]}, ${alpha})`);
+            gradient.addColorStop(1, `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0)`);
+
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 4 + Math.random() * 8;
+            ctx.beginPath();
+
+            ctx.moveTo(startX, startY);
+
+            const midX = (startX + endX) / 2 + (Math.random() - 0.5) * 60;
+            const midY = (startY + endY) / 2 + (Math.random() - 0.5) * 60;
+            ctx.quadraticCurveTo(midX, midY, endX, endY);
+            ctx.stroke();
+        }
+
+        ctx.restore();
+        ctx.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < 35; i++) {
+            const [x, y] = centerBiasedPoint(size, 0.35);
+            const radius = 15 + Math.random() * 60;
+            const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
+            gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.12)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+            ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'destination-in';
+        const vignette = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 3, size * 0.48);
+        vignette.addColorStop(0, 'rgba(0, 0, 0, 0.1)');
+        vignette.addColorStop(0.5, 'rgba(0, 0, 0, 0.9)');
+        vignette.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, size, size);
+        ctx.globalCompositeOperation = 'source-over';
+
+        const texture = new THREE.CanvasTexture(canvasTexture);
+        texture.needsUpdate = true;
+        return texture;
+    }
+
+    function createNebula(x, y, z, scaleX, scaleY, colors, opacity) {
+        const texture = createNebulaTexture(colors);
+        const materi = new THREE.SpriteMaterial({map: texture, transparent: true, opacity: opacity, depthWrite: false, blending: THREE.AdditiveBlending});
+
+        const nebula = new THREE.Sprite(materi);
+        nebula.position.set(x, y, z);
+        nebula.scale.set(scaleX, scaleY, 1);
+        nebula.rotation.z = Math.random() * Math.PI;
+
+        spaceGroup.add(nebula);
+        return nebula;
+    }
+
+    createNebula(-22, 8, -90, 70, 48, [
+        [40, 100, 225],
+        [90, 40, 225],
+        [150, 70, 225]
+    ], 0.75);
+
+    createNebula(30, -12, -135, 78, 53, [
+        [225, 40, 100],
+        [180, 30, 225],
+        [225, 80, 40]
+    ], 0.65);
+
+    createNebula(-8, -24, -175, 90, 60, [
+        [20, 180, 225],
+        [30, 100, 225],
+        [80, 220, 225]
+    ], 0.55);
 
     const rings = [];
     const ringcnt = 18;
 
     for (let i = 0; i < ringcnt; i++) {
-        const ge = new THREE.TorusGeometry(1.5 + i * 0.14, 0.025, 8, 96);
+        const ge = new THREE.TorusGeometry(1.8 + i * 0.08, 0.018, 8, 96);
 
-        const matr = new THREE.MeshBasicMaterial({color: 0x8fcfff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false});
+        const matr = new THREE.MeshBasicMaterial({color: i % 3 === 0 ? 0x8fcfff : i % 3 === 1 ? 0x9c7cff : 0x6be8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false});
         const ring = new THREE.Mesh(ge, matr);
 
-        ring.position.z = -i * 1.5;
+        ring.position.z = -i * 1.35;
         //ring.rotation.x = Math.PI / 2;
 
         worm.s.add(ring);
@@ -242,6 +438,29 @@ function createWormhole(canvas) {
 
     let transitioning = false;
     let running = false;
+
+    function createEventHorizonTexture() {
+        const size = 256;
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+
+        g.addColorStop(0, 'rgba(255,255,255,0.9)');
+        g.addColorStop(0.25, 'rgba(190,210,255,0.55)');
+        g.addColorStop(0.6, 'rgba(120,120,255,0.15)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, size, size);
+        return new THREE.CanvasTexture(c);
+    }
+
+    const horizonMat = new THREE.SpriteMaterial({map: createEventHorizonTexture(), transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending,});
+    const eventHorizon = new THREE.Sprite(horizonMat);
+    eventHorizon.position.set(0, 0, -80);
+    eventHorizon.scale.set(14, 14, 1);
+    worm.s.add(eventHorizon);
 
     function wormholeAnim() {
 /*
@@ -262,11 +481,11 @@ function createWormhole(canvas) {
         pgeo.attributes.position.needsUpdate = true;
 */
         if (!transitioning) {
-            worm.cam.position.x += (mouse.x * 0.25 - worm.cam.position.x) * 0.015;
-            worm.cam.position.y += (mouse.y * 0.2 - worm.cam.position.y) * 0.015;
+            worm.cam.position.x += (mouse.x * 0.15 - worm.cam.position.x) * 0.01;
+            worm.cam.position.y += (mouse.y * 0.10 - worm.cam.position.y) * 0.01;
         }
 
-        worm.cam.lookAt(0, 0, -5);
+        worm.cam.lookAt(0, 0, -80);
         worm.r.render(worm.s, worm.cam);
        if (running) {
         requestAnimationFrame(wormholeAnim);
@@ -278,28 +497,36 @@ function createWormhole(canvas) {
         transitioning = true;
         let progress = 0;
 
+        worm.cam.position.set(0, 0, 7);
+
         function animateTransition() {
             progress += 0.018;
 
-            worm.cam.position.z -= 0.10 + progress * 1.2;
+            worm.cam.position.z -= 0.10 + progress * 1.25;
             const pos = pgeo.attributes.position.array;
 
             for (let i = 0; i < cnt; i++) {
                 const i3 = i * 3;
-                pos[i3 + 2] += Vel[i] + progress * 0.18;
+                pos[i3 + 2] += 0.25 + progress * 0.35;
 
-            if (pos[i3 + 2] > 5) {
-                pos[i3 + 2] = -15;
+            if (pos[i3 + 2] > 8) {
+                pos[i3 + 2] = -160 - Math.random() * 60;
             }
         }
 
         pgeo.attributes.position.needsUpdate = true;
+        mat.size = 0.018 + progress * 0.055;
+        mat.opacity = Math.min(1, 0.82 + progress * 0.25);
+
+        spaceGroup.position.z += 0.05 + progress * 0.35;
+        spaceGroup.scale.z = 1 + progress * 6;
 
         rings.forEach((ring, index) => {
-            ring.material.opacity = Math.min(0.65, progress * 1.5);
-            ring.scale.x = 1 + progress * (index + 1) * 0.08;
-            ring.scale.y = 1 + progress * (index + 1) * 0.08;
-            ring.rotation.z += 0.015 + progress * 0.04;
+            ring.material.opacity = Math.min(0.8, progress * 1.6);
+            const ringScale = 1 + progress * (index + 1) * 0.075;
+
+            ring.scale.set(ringScale, ringScale, ringScale);
+            ring.rotation.z += 0.015 + progress * 0.05;
         });
 
         worm.r.render(worm.s, worm.cam);
@@ -312,13 +539,19 @@ function createWormhole(canvas) {
 
             setTimeout(() => {
                 worm.cam.position.set(0, 0, 7);
+                worm.cam.lookAt(0, 0, -80);
+                spaceGroup.position.set(0, 0, 0);
+                spaceGroup.scale.set(1, 1, 1);
+                mat.size = 0.018;
+                mat.opacity = 0.82;
+
                 rings.forEach((ring, index) => {
                     ring.material.opacity = 0;
                     ring.scale.set(1, 1, 1);
-                    ring.position.z = -index * 1.2;
+                    ring.position.z = -index * 1.35;
                 });
                 transitioning = false;
-            }, 200);
+            }, 1000);
         }
     }
     animateTransition();

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
+        <script>(function () {
+            var mode = localStorage.getItem('backgroundMode') || 'rain';
+            document.documentElement.setAttribute('data-bg-mode', mode);
+            })();
+        </script>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title> ABOUT - Diniso Gwabeni - Creative Technologist</title>
@@ -35,10 +40,12 @@
 
                     <h1>Let's connect.</h1>
                     <div class="contact-block">
-                        <h2>Follow my hourney</h2>
-                        <p class="contanct-links">
+                        <h2>Follow my journey</h2>
+                        <p class="contact-links">
                             If you would like to discuss software project, opportunity or collaboration, get in touch.
                         </p>
+
+                        <p>Based in Durban, South Africa</p>
 
                         <div class="contact-links">   
                             <a href="mailto:dinisogwabeni@gmail.com">dinisogwabeni@gmail.com</a>

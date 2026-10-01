@@ -25,6 +25,16 @@ html {
     scroll-behavior: smooth;
 }
 
+#canvas, #space-canvas, #tidepool-canvas, #wormhole-canvas {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+html[data-bg-mode="rain"]   #canvas  {opacity: 1;}
+html[data-bg-mode="space"]   #space-canvas  {opacity: 1;}
+html[data-bg-mode="tidepool"]   #tidepool-canvas  {opacity: 1;}
+html[data-bg-mode="wormhole"]   #wormhole-canvas  {opacity: 1;}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { animation-duration: 0.001ms !important; transition-duration: 0.001,s !important;}
