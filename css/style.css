@@ -584,3 +584,31 @@ footer .built-with {
     background: linear-gradient(to bottom, rgba(7, 7, 7, 0.85), rgba(10, 10, 10, 0));
     backdrop-filter: blur(6px);
 }
+
+.project-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.project-card {
+    cursor: pointer;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+.project-card:hover {
+    transform: translateY(-6px);
+}
+.view-project {
+    margin-top: 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+}
+.project-card:hover .view-project {
+    opacity: 1;
+}
+.project-link:focus-visible{
+    outline: 2px solid #fff;
+    outline-offset: 5px;
+}
