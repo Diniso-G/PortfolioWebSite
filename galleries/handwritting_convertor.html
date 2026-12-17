@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title> Handwriting Convertor to text/docs | Diniso Gwabeni - Creative Technologist</title>
+        <meta name="description" content="About Diniso Gwabeni - creative technologist building real-time simulations and interactive systems.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/style.css">
+    
+        <style>
+            * {margin: 0; padding: 0; box-sizing: border-box;}
+            body {background: #000000; color: #f5f5f5; font-family: 'Inter', sans-serif; min-height: 100vh;}
+            nav {display: flex; justify-content: space-between; align-items: center; padding: 25px 8%; border-bottom: 1px solid #252a36;}
+            .brand {font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: white; text-decoration: none;}
+            nav a.back {color: #aaa; text-decoration: none; font-size: 13px;}
+            nav a.back:hover {color: white;}
+            .container {max-width: 1150px; margin: auto; padding: 75px 25px;}
+            .eyebrow {font-family: 'JetBrains Mono', monospace; color: #fefeff; font-size: 12px; margin-bottom: 18px;}
+            h1 {font-family: 'Space Grotesk', sans-serif; font-size: clamp(35px, 5vw, 60px); margin-bottom: 20px;}
+            .description {color: #a5aaba; max-width: 650px; line-height: 1.8; margin-bottom: 25px;}
+            .tags {display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 60px;}
+            .tags span {border: 1px solid #34394a; padding: 8px 14px; border-radius: 30px; color: #c3baff; font-size: 12px;}
+            .section-title {font-family: 'Space Grotesk', sans-serif; font-size: 25px; margin-bottom: 25px;}
+            .gallery {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;}
+            .gallery-item {background: #191b1f; border: 1px solid #252a36; border-radius: 12px; overflow: hidden; transition: transform 0.3s, border-color 0.3s;}
+            .gallery-item:hover {transform: translateY(-5px); border-color: #8b7aff;}
+            .gallery-item img {width: 100%; height: 190px; display: block; cursor: pointer; object-fit: cover;}
+            .caption {padding: 17px; color: #c2c6d1; font-size: 13px;}
+            .caption strong {display: block; color: white; margin-bottom: 6px;}
+            .lightbox {display: none; position: fixed; z-index: 1000; inset: 0; background: rgba(0, 0, 0, 0.95); align-items: center; justify-content: center; padding: 30px;}
+            .lightbox img {max-width: 95%; max-height: 85vh; object-fit: contain; border-radius: 8px;}
+            .lightbox.active {display: flex;}
+            .close {position: relative; top: 25px; right: 35px; color: white; font-size: 35px; cursor: pointer;}
+            footer {border-top: 1px solid #252a36; padding: 30px; text-align: center; color: #777; font-size: 12px; margin-top: 80px;}
+
+            @media (max-width: 900px) {.gallery{grid-template-columns: repeat(2, minmax(0, 1fr));}}
+            @media (max-width: 550px) {.gallery{grid-template-columns: 1fr;} .gallery-item img {height: 200px;} nav {padding: 20px;} .container {padding: 50px 20px;}}
+        </style>
+    </head>
+
+    <body>
+        <nav>
+            <a href="../index.html" class="brand">
+                Diniso Gwabeni
+            </a>
+            <a href="../work.html" class="back">
+                Back to Work
+            </a>
+        </nav>
+
+        <main class="container">
+            <div class="eyebrow">HC</div>
+            <h1>Handwriting Convertor</h1>
+            <p class="description">
+                A Machine Learning learning app that converts hand written text to digital text or docs file. It has premade models and feature to allow own training of data with provided dataset.
+            </p>
+
+            <div class="tags">
+                <span>HANDWRITTING CONVERTOR</span>
+                <span>ML</span>
+                <span>Python</span>
+            </div>
+
+            <h2 class="section-title">Project Screenshots</h2>
+
+            <div class="gallery">
+                <div class="gallery-item">
+                    <img src="../images/handwritting_convertor/image1.png" alt="Image 1" onclick="openImage(this.src)">
+                    <div class="caption">
+                        <strong>Image 1</strong>
+                        
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="../images/handwritting_convertor/image2.png" alt="Image 2" onclick="openImage(this.src)">
+                    <div class="caption">
+                        <strong>Image 2</strong>
+                        
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="../images/handwritting_convertor/image3.png" alt="Image 3" onclick="openImage(this.src)">
+                    <div class="caption">
+                        <strong>Image 3</strong>
+                        
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="../images/handwritting_convertor/image4.png" alt="Image 4" onclick="openImage(this.src)">
+                    <div class="caption">
+                        <strong>Image 4</strong>
+                        
+                    </div>
+                </div>
+                <div class="gallery-item">
+                    <img src="../images/handwritting_convertor/image5.png" alt="Image 5" onclick="openImage(this.src)">
+                    <div class="caption">
+                        <strong>Image 5</strong>
+                        
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="lightbox" id="lightbox" onclick="closeImage()">
+            <span class="close">&times;</span>
+            <img id="expandedImage" src="" alt="Expanded screenshot">
+        </div>
+        <footer>
+            &copy; 2026 DINISO GWABENI | PROJECT SHOWCASE
+        </footer>
+
+        <script>
+            function openImage(src) {
+                document.getElementById('expandedImage').src = src;
+                document.getElementById('lightbox').classList.add('active');
+            }
+            function closeImage() {
+                document.getElementById('lightbox').classList.remove('active');
+            }
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    closeImage();
+                }
+            });
+        </script>
+    </body>
+</html>
